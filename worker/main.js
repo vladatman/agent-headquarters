@@ -2,7 +2,8 @@
 // focused workspace; a worker can list every workspace and ask each one for its agents. Agents on
 // Orca servers this desktop is paired with are read through the `orca` command (servers.js).
 
-import { createServerReader } from './servers.js'
+import { createServerReader, runOrca } from './servers.js'
+import { createBotReader } from './bots.js'
 
 // One slow workspace must not hold up the whole roster, and a host with many workspaces should
 // not get every request at once.
@@ -12,7 +13,8 @@ const CONCURRENCY = 6
 /** @param {import('orca/worker').OrcaWorkerApi} orca */
 export default function activate(orca) {
   const readServers = createServerReader(undefined, (line) => orca.log(line))
-  orca.panels.handle('office.snapshot', (_input, context) => readOffice(orca, readServers, context?.signal))
+  const readBots = createBotReader(runOrca, (line) => orca.log(line))
+  orca.panels.handle('office.snapshot', (_input, context) => readOffice(orca, readServers, context?.signal, readBots))
 }
 
 /**
@@ -23,9 +25,9 @@ export default function activate(orca) {
  * @param {AbortSignal | undefined} signal aborts when the panel stops waiting
  * @returns {Promise<{ agents: OfficeAgent[], servers: string[] }>}
  */
-async function readOffice(orca, readServers, signal) {
-  const [local, remote] = await Promise.all([readLocal(orca, signal), readServers(signal)])
-  return { agents: [...local, ...remote.agents], servers: remote.servers }
+async function readOffice(orca, readServers, signal, readBots = async () => []) {
+  const [local, remote, bots] = await Promise.all([readLocal(orca, signal), readServers(signal), readBots(signal)])
+  return { agents: [...local, ...remote.agents, ...bots], servers: remote.servers }
 }
 
 async function readLocal(orca, signal) {
