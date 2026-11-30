@@ -42,7 +42,7 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           sha=$(git rev-parse --short HEAD)
-          git switch -c "update/$sha"
+          git switch -c "update/$sha-${{ github.run_id }}"
           git commit --allow-empty -m "plugin-update agent-headquarters $sha"
-          git push origin "update/$sha"
-          gh api repos/${{ github.repository }}/pulls -f base=vlad -f head="update/$sha" -f title="plugin-update agent-headquarters $sha" -f body="plugin-update: vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
+          git push origin "update/$sha-${{ github.run_id }}"
+          gh api repos/${{ github.repository }}/pulls -f base=vlad -f head="update/$sha-${{ github.run_id }}" -f title="plugin-update agent-headquarters $sha" -f body="plugin-update: vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
