@@ -36,9 +36,9 @@ jobs:
         if: steps.rebase.outputs.conflict == 'yes'
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh issue create --title "Upstream sync conflict" --body "Rebase of vlad onto ozzy-e/agent-headquarters main conflicts. Resolve by hand, see PATCHES.md." || true
+          gh api repos/${{ github.repository }}/issues -f title="Upstream sync conflict" -f body="Rebase of vlad onto ozzy-e/agent-headquarters main conflicts. Resolve by hand, see PATCHES.md." || true
       - name: Announce update (Orca automation reacts to this issue)
         if: steps.rebase.outputs.changed == 'yes' || inputs.announce
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh issue create --title "plugin-update agent-headquarters $(git rev-parse --short HEAD)" --body "vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
+          gh api repos/${{ github.repository }}/issues -f title="plugin-update agent-headquarters $(git rev-parse --short HEAD)" -f body="vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
