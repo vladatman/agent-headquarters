@@ -45,4 +45,4 @@ jobs:
           git switch -c "update/$sha"
           git commit --allow-empty -m "plugin-update agent-headquarters $sha"
           git push origin "update/$sha"
-          gh pr create --base vlad --head "update/$sha" --title "plugin-update agent-headquarters $sha" --body "plugin-update: vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
+          gh api repos/${{ github.repository }}/pulls -f base=vlad -f head="update/$sha" -f title="plugin-update agent-headquarters $sha" -f body="plugin-update: vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
