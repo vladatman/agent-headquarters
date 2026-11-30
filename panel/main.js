@@ -173,10 +173,17 @@ const renderRoster = (sorted) => {
 }
 
 const detail = $('detail')
-detail.innerHTML = `<button type="button" class="close" title="Close agent details" aria-label="Close agent details">×</button><div class="title"></div><div class="meta"></div><div class="meta"><i aria-hidden="true"></i><span></span></div><button type="button" class="back">Back to floor</button>`
+detail.innerHTML = `<button type="button" class="close" title="Close agent details" aria-label="Close agent details">×</button><div class="title"></div><div class="meta"></div><div class="meta"><i aria-hidden="true"></i><span></span></div><button type="button" class="open">Open in Orca</button><button type="button" class="back">Back to floor</button>`
 detail.querySelector('.close').onclick = () => choose(null)
 detail.querySelector('.back').onclick = () => choose(null)
+// vlad mod: jump to the agent's workspace (a bot's chats live in its home workspace).
+const openBtn = detail.querySelector('.open')
+openBtn.onclick = () => {
+  const a = agents.find((x) => x.key === selected)
+  if (a?.workspaceId) orca.plugin.request('office.open', { workspaceId: a.workspaceId }).catch((e) => console.warn('[hq] open failed', e?.code ?? e))
+}
 const renderDetail = () => {
+  openBtn.hidden = true
   if (selected === 'you') {
     const [where, status] = detail.querySelectorAll('.meta')
     setText(detail.querySelector('.title'), 'You')
@@ -189,6 +196,7 @@ const renderDetail = () => {
   const agent = agents.find((a) => a.key === selected)
   detail.classList.toggle('open', !!agent)
   if (!agent) return
+  openBtn.hidden = !agent.openable
   const [where, status] = detail.querySelectorAll('.meta')
   setText(detail.querySelector('.title'), agent.title)
   setText(where, [agent.label, agent.workspace, agent.branch].filter(Boolean).join(' · '))

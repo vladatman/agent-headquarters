@@ -12,5 +12,5 @@ test('bots become office people: recent chat = working, paused skipped, a failin
     return {}
   }
   const bots = await createBotReader(run, () => {}, () => now)()
-  assert.deepEqual(bots.map((b) => [b.title, b.state, b.task?.title]), [['A', 'working', 'do X'], ['B', 'waiting', 'Pick a sender']])
+  assert.deepEqual(bots.map((b) => [b.title, b.state, b.task]), [['A: do X', 'working', null], ['B: Pick a sender', 'waiting', null]])
 })

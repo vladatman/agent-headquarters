@@ -159,6 +159,8 @@ function normalize(agent, key) {
     branch: agent.branch ?? null,
     state: agent.state,
     since: agent.stateStartedAt ?? Date.now(),
+    workspaceId: agent.workspaceId ?? null,
+    openable: agent.openable === true,
   }
 }
 

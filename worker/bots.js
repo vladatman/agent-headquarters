@@ -50,16 +50,16 @@ export function createBotReader(run, log = () => {}, now = Date.now) {
 
 export function toOfficeBot(bot, lastActivityAt, nowMs, needs = null, lastAsked = null) {
   const working = lastActivityAt > 0 && nowMs - lastActivityAt < ACTIVE_MS
-  const title = needs ?? lastAsked
-  const task = title ? { title: String(title).replace(/\s+/g, ' ').slice(0, 80) } : null
+  const said = needs ?? lastAsked
+  const text = said ? String(said).replace(/\s+/g, ' ').slice(0, 80) : ''
   return {
     terminalId: `bot:${bot.id}`,
     sessionId: null,
-    title: bot.name,
+    title: text ? `${bot.name}: ${text}` : bot.name,
     agent: bot.agent ?? 'claude',
     state: needs ? 'waiting' : working ? 'working' : 'done',
     stateStartedAt: lastActivityAt || nowMs,
-    task,
+    task: null,
     workspaceId: `bot:${bot.id}`,
     workspaceName: bot.name,
     project: 'Bots',
