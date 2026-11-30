@@ -19,23 +19,23 @@ export function createBotReader(run, log = () => {}, now = Date.now) {
           bots
             .filter((bot) => !bot.paused)
             .map(async (bot) => {
+              // Chats and Needs-you items are read apart: one failing must not hide the other.
+              let chats = []
+              let needs = null
               try {
-                const { chats = [] } = await run(['bot', 'chats', '--bot', bot.name], signal)
-                const open = chats.filter((c) => !c.closed)
-                const last = Math.max(0, ...open.map((c) => c.lastActivityAt ?? 0))
-                const lastChat = open.find((c) => c.lastActivityAt === last)
-                let needs = null
-                try {
-                  const { items = [] } = await run(['bot', 'item', 'list', '--bot', bot.name, '--status', 'needs-you'], signal)
-                  needs = items[0]?.title ?? null
-                } catch (error) {
-                  log(`bot item list ${bot.name}: ${error?.message ?? error}`)
-                }
-                return toOfficeBot(bot, last, now(), needs, lastChat?.lastAsked)
+                ;({ chats = [] } = await run(['bot', 'chats', '--bot', bot.name], signal))
               } catch (error) {
                 log(`bot chats ${bot.name}: ${error?.message ?? error}`)
-                return toOfficeBot(bot, 0, now())
               }
+              try {
+                const { items = [] } = await run(['bot', 'item', 'list', '--bot', bot.name, '--status', 'needs-you'], signal)
+                needs = items[0]?.title ?? null
+              } catch (error) {
+                log(`bot item list ${bot.name}: ${error?.message ?? error}`)
+              }
+              const open = chats.filter((c) => !c.closed)
+              const last = Math.max(0, ...open.map((c) => c.lastActivityAt ?? 0))
+              return toOfficeBot(bot, last, now(), needs, open.find((c) => c.lastActivityAt === last)?.lastAsked)
             }),
         )
       ).filter(Boolean)
