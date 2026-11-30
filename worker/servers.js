@@ -10,9 +10,14 @@ const CLI_TIMEOUT = 8000
 const SERVERS_TTL = 60000 // re-read the paired servers this often
 
 // The CLI that ships inside Orca, else whatever `orca` is on PATH.
+// vlad mod: on Windows a bare `orca` resolves to Orca.exe (the app, run as Node), so use bin\orca.exe.
 const cliPath = () => {
-  for (const dir of [process.env.ORCA_CLI_BIN_DIR, '/Applications/Orca.app/Contents/Resources/bin']) {
-    if (dir && existsSync(join(dir, 'orca'))) return join(dir, 'orca')
+  const bins = process.platform === 'win32'
+    ? [process.env.ORCA_CLI_BIN_DIR, join(process.env.LOCALAPPDATA ?? '', 'Programs', 'orca', 'resources', 'bin')]
+    : [process.env.ORCA_CLI_BIN_DIR, '/Applications/Orca.app/Contents/Resources/bin']
+  const name = process.platform === 'win32' ? 'orca.exe' : 'orca'
+  for (const dir of bins) {
+    if (dir && existsSync(join(dir, name))) return join(dir, name)
   }
   return 'orca'
 }
