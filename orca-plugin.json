@@ -51,6 +51,9 @@
     },
     {
       "kind": "agent:read"
+    },
+    {
+      "kind": "workspace:write"
     }
   ],
   "main": "worker/main.js"
