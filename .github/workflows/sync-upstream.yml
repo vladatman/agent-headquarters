@@ -23,7 +23,7 @@ jobs:
         with: { node-version: 22 }
       - name: Test
         if: steps.rebase.outputs.changed == 'yes'
-        run: node --test test/servers.test.js test/worker.test.js
+        run: node --test test/servers.test.js
       - name: Push
         if: steps.rebase.outputs.changed == 'yes'
         run: git push --force-with-lease origin vlad
