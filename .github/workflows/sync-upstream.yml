@@ -41,4 +41,4 @@ jobs:
         if: steps.rebase.outputs.changed == 'yes' || inputs.announce
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh api repos/${{ github.repository }}/issues -f title="plugin-update agent-headquarters $(git rev-parse --short HEAD)" -f body="vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
+          gh api repos/${{ github.repository }}/issues -f title="plugin-update agent-headquarters $(git rev-parse --short HEAD)" -f body="plugin-update: vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
