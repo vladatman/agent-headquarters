@@ -9,7 +9,7 @@ on:
         description: 'Open the plugin-update issue even if upstream did not change (test)'
         type: boolean
         default: false
-permissions: { contents: write, issues: write }
+permissions: { contents: write, issues: write, pull-requests: write }
 jobs:
   sync:
     runs-on: ubuntu-latest
@@ -37,8 +37,12 @@ jobs:
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           gh api repos/${{ github.repository }}/issues -f title="Upstream sync conflict" -f body="Rebase of vlad onto ozzy-e/agent-headquarters main conflicts. Resolve by hand, see PATCHES.md." || true
-      - name: Announce update (Orca automation reacts to this issue)
+      - name: Announce update (Orca automation reacts to this pull request)
         if: steps.rebase.outputs.changed == 'yes' || inputs.announce
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
-          gh api repos/${{ github.repository }}/issues -f title="plugin-update agent-headquarters $(git rev-parse --short HEAD)" -f body="plugin-update: vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
+          sha=$(git rev-parse --short HEAD)
+          git switch -c "update/$sha"
+          git commit --allow-empty -m "plugin-update agent-headquarters $sha"
+          git push origin "update/$sha"
+          gh pr create --base vlad --head "update/$sha" --title "plugin-update agent-headquarters $sha" --body "plugin-update: vlad branch updated from upstream. Run: orca plugin update vladatman.agent-headquarters"
