@@ -8,7 +8,7 @@
   "author": { "name": "ozzy-e", "url": "https://github.com/ozzy-e" },
   "repository": "https://github.com/ozzy-e/agent-headquarters",
   "engines": {
-    "orca": ">=1.4.247"
+    "orca": ">=1.4.248"
   },
   "license": "MIT",
   "icon": "docs/listing/icon.png",
